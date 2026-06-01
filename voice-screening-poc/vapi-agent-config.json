@@ -1,0 +1,57 @@
+{
+  "name": "Aria — Frontline Screener",
+  "model": {
+    "provider": "anthropic",
+    "model": "claude-sonnet-4-6",
+    "systemPrompt": "{{SYSTEM_PROMPT}}",
+    "temperature": 0.4,
+    "maxTokens": 250
+  },
+  "voice": {
+    "provider": "11labs",
+    "voiceId": "nova",
+    "stability": 0.5,
+    "similarityBoost": 0.75,
+    "style": 0.35,
+    "useSpeakerBoost": true
+  },
+  "firstMessage": "Hi, this is Aria calling from Acme Staffing about the position you applied for. Is now a good time to chat for just a couple of minutes?",
+  "serverUrl": "https://your-webhook.com/vapi-events",
+  "serverUrlSecret": "REPLACE_WITH_WEBHOOK_SECRET",
+  "endCallMessage": "Thanks so much for your time. You'll hear from our team within 24 hours. Have a great day!",
+  "endCallPhrases": [
+    "goodbye",
+    "talk to you later",
+    "thanks bye",
+    "gotta go",
+    "I have to go"
+  ],
+  "recordingEnabled": true,
+  "hipaaEnabled": false,
+  "silenceTimeoutSeconds": 20,
+  "maxDurationSeconds": 300,
+  "backgroundSound": "off",
+  "backchannelingEnabled": true,
+  "backgroundDenoisingEnabled": true,
+  "analysisPlan": {
+    "summaryPrompt": "Summarize this screening call. Extract: candidate name, shift preference (morning/afternoon/evening/overnight/flexible), work authorization (yes/no/unsure), ability to meet physical requirements like standing for long periods and lifting up to 40 lbs (yes/no/unsure), reliable transportation (yes/no/unsure), motivation for applying, and any notable flags or positive signals. Be concise.",
+    "structuredDataPrompt": "Extract the following fields from the call transcript as JSON:\n- candidate_name (string)\n- shift_preference (string: \"morning\" | \"afternoon\" | \"evening\" | \"overnight\" | \"flexible\" | \"unknown\")\n- authorized_to_work (boolean | null if unclear)\n- meets_physical_requirements (boolean | null if unclear)\n- transportation (boolean | null if unclear)\n- motivation (string: brief quote or paraphrase)\n- recommendation (string: \"advance\" | \"hold\" | \"decline\")\n- decline_reason (string | null)\n- notes (string: any flags, positive signals, or follow-up items)",
+    "structuredDataSchema": {
+      "type": "object",
+      "properties": {
+        "candidate_name":             { "type": "string" },
+        "shift_preference":           { "type": "string", "enum": ["morning", "afternoon", "evening", "overnight", "flexible", "unknown"] },
+        "authorized_to_work":         { "type": ["boolean", "null"] },
+        "meets_physical_requirements":{ "type": ["boolean", "null"] },
+        "transportation":             { "type": ["boolean", "null"] },
+        "motivation":                 { "type": "string" },
+        "recommendation":             { "type": "string", "enum": ["advance", "hold", "decline"] },
+        "decline_reason":             { "type": ["string", "null"] },
+        "notes":                      { "type": "string" }
+      },
+      "required": ["candidate_name", "shift_preference", "authorized_to_work", "meets_physical_requirements", "transportation", "recommendation", "notes"]
+    },
+    "successEvaluationPrompt": "Did the call complete enough of the screening to produce a clear recommendation? Answer 'true' if at least 3 eligibility questions were answered, 'false' otherwise.",
+    "successEvaluationRubric": "PassFail"
+  }
+}
